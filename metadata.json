@@ -1,0 +1,5 @@
+{
+  "name": "BiblioAI - Smart Library Manager",
+  "description": "A sophisticated library management system featuring AI-powered book insights, automated summaries, discovery via Open Library, and detailed reading statistics.",
+  "requestFramePermissions": []
+}
