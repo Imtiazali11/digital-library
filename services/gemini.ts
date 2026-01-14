@@ -56,7 +56,7 @@ export const chatWithAssistant = async (query: string, library: Book[]): Promise
       model: 'gemini-3-flash-preview',
       contents: query,
       config: {
-        systemInstruction: `You are BiblioAI, a helpful library assistant. The user has books like ${context} in their collection. Answer queries helpfully and enthusiastically.`,
+        systemInstruction: `You are Imtiaz, a helpful library assistant. The user has books like ${context} in their collection. Answer queries helpfully and enthusiastically.`,
       }
     });
     return response.text || "I'm not sure how to answer that.";

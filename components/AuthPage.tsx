@@ -28,7 +28,7 @@ const AuthPage: React.FC<Props> = ({ onLogin }) => {
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-8">
               <Sparkles size={32} />
-              <span className="text-2xl font-black tracking-tighter">BiblioAI</span>
+              <span className="text-2xl font-black tracking-tighter">Imtiaz</span>
             </div>
             <h1 className="text-4xl font-extrabold mb-6 leading-tight">Your Digital Library, Reimagined.</h1>
             <p className="text-indigo-100 text-lg opacity-80 leading-relaxed">

@@ -68,7 +68,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         <div className="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center text-white">
           <Sparkles size={24} />
         </div>
-        <span className="text-xl font-bold tracking-tight text-slate-800">BiblioAI</span>
+        <span className="text-xl font-bold tracking-tight text-slate-800">Imtiaz</span>
       </div>
 
       <nav className="space-y-1 mb-8">

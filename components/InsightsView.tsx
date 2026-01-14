@@ -113,7 +113,7 @@ const InsightsView: React.FC<Props> = ({ library }) => {
 
       {/* Hidden view for printing */}
       <div className="hidden print:block print:p-0">
-        <h1 className="text-4xl font-bold mb-4">BiblioAI Library Report</h1>
+        <h1 className="text-4xl font-bold mb-4">Imtiaz Library Report</h1>
         <p className="text-slate-500 mb-8">Generated on {new Date().toLocaleDateString()}</p>
         
         <h2 className="text-2xl font-bold mb-4 border-b pb-2">Collection Summary</h2>

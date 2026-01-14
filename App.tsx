@@ -19,11 +19,11 @@ const App: React.FC = () => {
 
   // Load user from local storage
   useEffect(() => {
-    const savedUser = localStorage.getItem('biblio_current_user');
+    const savedUser = localStorage.getItem('imtiaz_current_user');
     if (savedUser) {
       const userData = JSON.parse(savedUser);
       setUser(userData);
-      const allUsers = JSON.parse(localStorage.getItem('biblio_users') || '{}');
+      const allUsers = JSON.parse(localStorage.getItem('imtiaz_users') || '{}');
       setLibrary(allUsers[userData.username]?.library || []);
     }
   }, []);
@@ -31,29 +31,29 @@ const App: React.FC = () => {
   // Persist library
   useEffect(() => {
     if (user) {
-      const allUsers = JSON.parse(localStorage.getItem('biblio_users') || '{}');
+      const allUsers = JSON.parse(localStorage.getItem('imtiaz_users') || '{}');
       allUsers[user.username] = { ...allUsers[user.username], library };
-      localStorage.setItem('biblio_users', JSON.stringify(allUsers));
+      localStorage.setItem('imtiaz_users', JSON.stringify(allUsers));
     }
   }, [library, user]);
 
   const handleLogin = (username: string) => {
-    const allUsers = JSON.parse(localStorage.getItem('biblio_users') || '{}');
+    const allUsers = JSON.parse(localStorage.getItem('imtiaz_users') || '{}');
     if (!allUsers[username]) {
       allUsers[username] = { username, library: [] };
-      localStorage.setItem('biblio_users', JSON.stringify(allUsers));
+      localStorage.setItem('imtiaz_users', JSON.stringify(allUsers));
     }
     const loggedInUser = { username, library: allUsers[username].library };
     setUser(loggedInUser);
     setLibrary(loggedInUser.library);
-    localStorage.setItem('biblio_current_user', JSON.stringify(loggedInUser));
+    localStorage.setItem('imtiaz_current_user', JSON.stringify(loggedInUser));
   };
 
   const handleLogout = () => {
     setUser(null);
     setLibrary([]);
     setChatHistory([]);
-    localStorage.removeItem('biblio_current_user');
+    localStorage.removeItem('imtiaz_current_user');
   };
 
   const addBook = (book: Omit<Book, 'id' | 'addedDate'>) => {
@@ -100,7 +100,7 @@ const App: React.FC = () => {
       <main className="flex-1 p-4 md:p-8 overflow-y-auto">
         <header className="flex justify-between items-center mb-8 no-print">
           <div>
-            <h1 className="text-3xl font-extrabold gradient-text">BiblioAI</h1>
+            <h1 className="text-3xl font-extrabold gradient-text">Imtiaz</h1>
             <p className="text-slate-500 font-medium">Elevate Your Reading Experience</p>
           </div>
           <div className="flex items-center gap-4 bg-white p-2 px-4 rounded-full shadow-sm border border-slate-100">
