@@ -10,7 +10,10 @@ import {
   Sparkles, 
   Compass, 
   Send,
-  Bot
+  Bot,
+  LogOut,
+  BookOpen,
+  User as UserIcon
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -27,6 +30,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   currentView, 
   setView, 
   user, 
+  onLogout,
   library,
   chatHistory,
   setChatHistory
@@ -38,9 +42,11 @@ const Sidebar: React.FC<SidebarProps> = ({
     { id: 'Library', label: 'My Library', icon: <Library size={20} /> },
     { id: 'Add', label: 'Add Book', icon: <PlusCircle size={20} /> },
     { id: 'Search', label: 'Search My Books', icon: <Search size={20} /> },
+    { id: 'Collections', label: 'Collections', icon: <BookOpen size={20} /> },
     { id: 'Stats', label: 'Statistics', icon: <BarChart3 size={20} /> },
     { id: 'Insights', label: 'AI Insights', icon: <Sparkles size={20} /> },
     { id: 'Discovery', label: 'Discovery', icon: <Compass size={20} /> },
+    { id: 'Profile', label: 'My Profile', icon: <UserIcon size={20} /> },
   ];
 
   const handleChat = async (e: React.FormEvent) => {
@@ -86,6 +92,14 @@ const Sidebar: React.FC<SidebarProps> = ({
             {item.label}
           </button>
         ))}
+        
+        <button
+          onClick={onLogout}
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-rose-500 hover:bg-rose-50 transition-all mt-4"
+        >
+          <LogOut size={20} />
+          Logout
+        </button>
       </nav>
 
       <div className="flex-1 overflow-hidden flex flex-col border-t border-slate-100 pt-6">

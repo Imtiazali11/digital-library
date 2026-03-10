@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Book } from '../types';
 import { generateLibrarySummary, getBookRecommendations } from '../services/gemini';
-import { Sparkles, Library, BookCopy, Printer } from 'lucide-react';
+import { Sparkles, Library, BookCopy, Printer, TrendingUp } from 'lucide-react';
 
 interface Props {
   library: Book[];
@@ -41,8 +41,48 @@ const InsightsView: React.FC<Props> = ({ library }) => {
     return <div className="text-center py-20 text-slate-400">Add books to generate AI collection analysis.</div>;
   }
 
+  // Generate rule-based quick insights
+  const getQuickInsights = () => {
+    const insights = [];
+    const genreCounts = library.reduce((acc: any, b) => {
+      acc[b.genre] = (acc[b.genre] || 0) + 1;
+      return acc;
+    }, {});
+
+    const topGenre = Object.entries(genreCounts).sort((a: any, b: any) => b[1] - a[1])[0];
+    if (topGenre) {
+      insights.push({
+        title: `Genre Enthusiast`,
+        text: `You have ${topGenre[1]} ${topGenre[0]} books. You're clearly a fan of this genre!`,
+        icon: <Sparkles className="text-amber-500" />
+      });
+    }
+
+    const readCount = library.filter(b => b.readStatus === 'Read').length;
+    if (readCount > 5) {
+      insights.push({
+        title: `Consistent Reader`,
+        text: `You've finished ${readCount} books. Keep up the great momentum!`,
+        icon: <TrendingUp className="text-emerald-500" />
+      });
+    }
+
+    const pdfCount = library.filter(b => b.pdfData || b.pdfUrl).length;
+    if (pdfCount > 3) {
+      insights.push({
+        title: `Digital Scholar`,
+        text: `With ${pdfCount} PDFs, your digital library is growing fast. Try organizing them into Reading Paths!`,
+        icon: <BookCopy className="text-indigo-500" />
+      });
+    }
+
+    return insights;
+  };
+
+  const quickInsights = getQuickInsights();
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 pb-20">
       <div className="flex justify-between items-center mb-4 no-print">
         <h2 className="text-2xl font-extrabold text-slate-800 flex items-center gap-3">
           <Sparkles className="text-indigo-600" />
@@ -55,6 +95,21 @@ const InsightsView: React.FC<Props> = ({ library }) => {
           <Printer size={18} />
           Print Report
         </button>
+      </div>
+
+      {/* Quick Insights Row */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 no-print">
+        {quickInsights.map((insight, i) => (
+          <div key={i} className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-start gap-4">
+            <div className="p-3 bg-slate-50 rounded-2xl">
+              {insight.icon}
+            </div>
+            <div>
+              <h4 className="font-bold text-slate-800 text-sm">{insight.title}</h4>
+              <p className="text-xs text-slate-500 mt-1 leading-relaxed">{insight.text}</p>
+            </div>
+          </div>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

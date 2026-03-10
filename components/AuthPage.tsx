@@ -3,17 +3,18 @@ import React, { useState } from 'react';
 import { Sparkles, User as UserIcon, Lock, ArrowRight } from 'lucide-react';
 
 interface Props {
-  onLogin: (username: string) => void;
+  onLogin: (username: string, password?: string) => void;
 }
 
 const AuthPage: React.FC<Props> = ({ onLogin }) => {
   const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (username.trim()) {
-      onLogin(username.trim());
+      onLogin(username.trim(), password.trim());
     }
   };
 
@@ -79,11 +80,13 @@ const AuthPage: React.FC<Props> = ({ onLogin }) => {
               <div className="relative">
                 <input 
                   type="password" 
-                  disabled
-                  placeholder="Password (demo mode: any works)"
-                  className="w-full pl-12 pr-4 py-4 bg-slate-100 border border-slate-200 rounded-2xl focus:outline-none font-medium opacity-50 cursor-not-allowed"
+                  required
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-400 focus:outline-none transition-all font-medium"
                 />
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={20} />
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
               </div>
             </div>
 

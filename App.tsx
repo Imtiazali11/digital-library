@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Book, User, ViewType, ChatMessage } from './types';
+import { Book, User, ViewType, ChatMessage, Collection } from './types';
 import Sidebar from './components/Sidebar';
 import LibraryView from './components/LibraryView';
 import AddBook from './components/AddBook';
@@ -9,49 +9,86 @@ import DiscoveryView from './components/DiscoveryView';
 import AuthPage from './components/AuthPage';
 import InsightsView from './components/InsightsView';
 import SearchBooks from './components/SearchBooks';
+import CollectionsView from './components/CollectionsView';
+import ProfileView from './components/ProfileView';
 import { BookOpen, User as UserIcon, LogOut } from 'lucide-react';
 
 const App: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [currentView, setCurrentView] = useState<ViewType>('Library');
   const [library, setLibrary] = useState<Book[]>([]);
+  const [collections, setCollections] = useState<Collection[]>([]);
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
+  const [pendingPdfToOpen, setPendingPdfToOpen] = useState<string | null>(null);
 
-  // Load user from local storage
+  // Load user from local storage or backend
   useEffect(() => {
     const savedUser = localStorage.getItem('imtiaz_current_user');
     if (savedUser) {
       const userData = JSON.parse(savedUser);
       setUser(userData);
-      const allUsers = JSON.parse(localStorage.getItem('imtiaz_users') || '{}');
-      setLibrary(allUsers[userData.username]?.library || []);
+      setLibrary(userData.library || []);
+      setCollections(userData.collections || []);
     }
   }, []);
 
-  // Persist library
+  // Persist library to backend
   useEffect(() => {
-    if (user) {
-      const allUsers = JSON.parse(localStorage.getItem('imtiaz_users') || '{}');
-      allUsers[user.username] = { ...allUsers[user.username], library };
-      localStorage.setItem('imtiaz_users', JSON.stringify(allUsers));
-    }
-  }, [library, user]);
+    const syncData = async () => {
+      if (user) {
+        try {
+          await fetch('/api/library/update', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              username: user.username, 
+              library, 
+              collections 
+            })
+          });
+          
+          // Update local storage for session persistence
+          const updatedUser = { ...user, library, collections };
+          localStorage.setItem('imtiaz_current_user', JSON.stringify(updatedUser));
+        } catch (error) {
+          console.error('Failed to sync with backend:', error);
+        }
+      }
+    };
 
-  const handleLogin = (username: string) => {
-    const allUsers = JSON.parse(localStorage.getItem('imtiaz_users') || '{}');
-    if (!allUsers[username]) {
-      allUsers[username] = { username, library: [] };
-      localStorage.setItem('imtiaz_users', JSON.stringify(allUsers));
+    const timeoutId = setTimeout(syncData, 1000); // Debounce sync
+    return () => clearTimeout(timeoutId);
+  }, [library, collections, user]);
+
+  const handleLogin = async (username: string, password?: string) => {
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        alert(error.error || 'Login failed');
+        return;
+      }
+
+      const userData = await response.json();
+      setUser(userData);
+      setLibrary(userData.library || []);
+      setCollections(userData.collections || []);
+      localStorage.setItem('imtiaz_current_user', JSON.stringify(userData));
+    } catch (error) {
+      console.error('Login error:', error);
+      alert('Failed to connect to server');
     }
-    const loggedInUser = { username, library: allUsers[username].library };
-    setUser(loggedInUser);
-    setLibrary(loggedInUser.library);
-    localStorage.setItem('imtiaz_current_user', JSON.stringify(loggedInUser));
   };
 
   const handleLogout = () => {
     setUser(null);
     setLibrary([]);
+    setCollections([]);
     setChatHistory([]);
     localStorage.removeItem('imtiaz_current_user');
   };
@@ -63,6 +100,9 @@ const App: React.FC = () => {
       addedDate: new Date().toISOString()
     };
     setLibrary(prev => [newBook, ...prev]);
+    if (newBook.pdfData || newBook.pdfUrl) {
+      setPendingPdfToOpen(newBook.id);
+    }
   };
 
   const removeBook = (id: string) => {
@@ -77,6 +117,75 @@ const App: React.FC = () => {
 
   const updateInsight = (id: string, insight: string) => {
     setLibrary(prev => prev.map(b => b.id === id ? { ...b, aiInsight: insight } : b));
+  };
+
+  const updateBook = (id: string, updates: Partial<Book>) => {
+    setLibrary(prev => prev.map(b => b.id === id ? { ...b, ...updates } : b));
+  };
+
+  const updateUser = async (updates: Partial<User>) => {
+    if (user) {
+      try {
+        const response = await fetch('/api/user/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: user.username, updates })
+        });
+
+        if (response.ok) {
+          const updatedUser = await response.json();
+          setUser(updatedUser);
+          localStorage.setItem('imtiaz_current_user', JSON.stringify(updatedUser));
+        }
+      } catch (error) {
+        console.error('Failed to update user:', error);
+      }
+    }
+  };
+
+  const deleteAccount = async () => {
+    if (user && window.confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+      try {
+        const response = await fetch('/api/user/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: user.username })
+        });
+
+        if (response.ok) {
+          handleLogout();
+        }
+      } catch (error) {
+        console.error('Failed to delete account:', error);
+      }
+    }
+  };
+
+  const addCollection = (name: string, description: string) => {
+    const newCollection: Collection = {
+      id: crypto.randomUUID(),
+      name,
+      description,
+      bookIds: []
+    };
+    setCollections(prev => [...prev, newCollection]);
+  };
+
+  const removeCollection = (id: string) => {
+    setCollections(prev => prev.filter(c => c.id !== id));
+  };
+
+  const toggleBookInCollection = (collectionId: string, bookId: string) => {
+    setCollections(prev => prev.map(c => {
+      if (c.id === collectionId) {
+        const exists = c.bookIds.includes(bookId);
+        return {
+          ...c,
+          bookIds: exists ? c.bookIds.filter(id => id !== bookId) : [...c.bookIds, bookId]
+        };
+      }
+      return c;
+    }));
   };
 
   if (!user) {
@@ -125,6 +234,10 @@ const App: React.FC = () => {
               onRemove={removeBook} 
               onToggleStatus={toggleReadStatus}
               onUpdateInsight={updateInsight}
+              onUpdateBook={updateBook}
+              collections={collections}
+              pendingPdfToOpen={pendingPdfToOpen}
+              onClearPendingPdf={() => setPendingPdfToOpen(null)}
             />
           )}
           {currentView === 'Add' && <AddBook onAdd={addBook} setView={setCurrentView} />}
@@ -132,6 +245,24 @@ const App: React.FC = () => {
           {currentView === 'Stats' && <StatsView library={library} />}
           {currentView === 'Insights' && <InsightsView library={library} />}
           {currentView === 'Discovery' && <DiscoveryView onAdd={addBook} />}
+          {currentView === 'Collections' && (
+            <CollectionsView 
+              collections={collections} 
+              library={library} 
+              onAddCollection={addCollection}
+              onRemoveCollection={removeCollection}
+              onToggleBook={toggleBookInCollection}
+              onUpdateBook={updateBook}
+            />
+          )}
+          {currentView === 'Profile' && (
+            <ProfileView 
+              user={user!} 
+              library={library} 
+              onUpdateUser={updateUser}
+              onDeleteAccount={deleteAccount}
+            />
+          )}
         </div>
       </main>
     </div>

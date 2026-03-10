@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Book, ViewType } from '../types';
-import { BookOpen, User as UserIcon, Calendar, Tag, Check, ArrowLeft } from 'lucide-react';
+import { BookOpen, User as UserIcon, Calendar, Tag, Check, ArrowLeft, FileText, Globe, Upload } from 'lucide-react';
 
 interface Props {
   onAdd: (book: Omit<Book, 'id' | 'addedDate'>) => void;
@@ -14,13 +14,32 @@ const AddBook: React.FC<Props> = ({ onAdd, setView }) => {
     author: '',
     publicationYear: new Date().getFullYear(),
     genre: 'Fiction',
-    readStatus: 'Unread' as 'Read' | 'Unread'
+    readStatus: 'Unread' as 'Read' | 'Unread',
+    pdfUrl: '',
+    pdfData: ''
   });
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file && file.type === 'application/pdf') {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setFormData({ ...formData, pdfData: event.target?.result as string });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title || !formData.author) return;
-    onAdd(formData);
+    
+    let finalPdfUrl = formData.pdfUrl.trim();
+    if (finalPdfUrl && !finalPdfUrl.startsWith('http')) {
+      finalPdfUrl = `https://${finalPdfUrl}`;
+    }
+    
+    onAdd({ ...formData, pdfUrl: finalPdfUrl });
     setView('Library');
   };
 
@@ -101,6 +120,52 @@ const AddBook: React.FC<Props> = ({ onAdd, setView }) => {
               >
                 {genres.map(g => <option key={g} value={g}>{g}</option>)}
               </select>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-6 space-y-4">
+            <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <FileText size={16} className="text-indigo-500" />
+              Digital Copy (Optional)
+            </h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-slate-500 flex items-center gap-2">
+                  <Globe size={14} />
+                  PDF URL (Web)
+                </label>
+                <input 
+                  type="url" 
+                  value={formData.pdfUrl}
+                  onChange={e => setFormData({...formData, pdfUrl: e.target.value})}
+                  className="w-full px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none transition-all"
+                  placeholder="https://example.com/book.pdf"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-slate-500 flex items-center gap-2">
+                  <Upload size={14} />
+                  Upload PDF (PC)
+                </label>
+                <div className="relative">
+                  <input 
+                    type="file" 
+                    accept=".pdf"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                    id="pdf-upload"
+                  />
+                  <label 
+                    htmlFor="pdf-upload"
+                    className={`w-full px-4 py-2 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer hover:bg-slate-100 transition-all ${formData.pdfData ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'text-slate-500'}`}
+                  >
+                    {formData.pdfData ? <Check size={14} /> : <Upload size={14} />}
+                    {formData.pdfData ? 'PDF Uploaded' : 'Choose PDF File'}
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
 
